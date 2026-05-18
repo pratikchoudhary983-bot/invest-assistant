@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InvestBuddy — Investment Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060b14;
+  --bg2: rgba(13,23,42,0.92);
+  --border: #0d2137;
+  --accent: #00b0ff;
+  --accent2: #ce93d8;
+  --green: #00e676;
+  --red: #ff5252;
+  --yellow: #ffea00;
+  --text: #e0e6f0;
+  --muted: #546e7a;
+  --dim: #37474f;
+  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --font-ui: 'Rajdhani', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--font-mono); min-height: 100vh; overflow: hidden; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(0,180,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,180,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Slide container */
+.slides-wrapper {
+  position: relative; width: 100vw; height: 100vh; overflow: hidden;
+}
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 60px 80px;
+  opacity: 0; transform: translateX(100px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  pointer-events: none;
+}
+.slide.active {
+  opacity: 1; transform: translateX(0); pointer-events: all;
+}
+.slide.prev {
+  opacity: 0; transform: translateX(-100px);
+}
+
+/* Navigation */
+.nav-bar {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; display: flex; align-items: center; gap: 16px;
+  background: rgba(6,11,20,0.95); border: 1px solid var(--border);
+  border-radius: 40px; padding: 12px 28px; backdrop-filter: blur(14px);
+}
+.nav-btn {
+  background: none; border: 1px solid var(--border); border-radius: 50%;
+  width: 40px; height: 40px; color: var(--accent); font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.nav-btn:hover { border-color: var(--accent); background: rgba(0,176,255,0.1); }
+.nav-dots { display: flex; gap: 8px; }
+.nav-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--dim); transition: all 0.3s; cursor: pointer;
+}
+.nav-dot.active { background: var(--accent); box-shadow: 0 0 8px var(--accent); width: 24px; border-radius: 4px; }
+.slide-counter { font-size: 11px; color: var(--muted); letter-spacing: 2px; }
+
+/* Slide typography */
+.slide-tag {
+  font-size: 11px; color: var(--accent); letter-spacing: 4px;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+.slide-title {
+  font-size: 52px; font-weight: 900; font-family: var(--font-ui);
+  letter-spacing: 2px; text-align: center; margin-bottom: 20px;
+  line-height: 1.1;
+}
+.slide-subtitle {
+  font-size: 16px; color: #78909c; text-align: center;
+  max-width: 700px; line-height: 1.8; margin-bottom: 40px;
+}
+
+/* Cards grid */
+.cards-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; width: 100%; max-width: 900px;
+}
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 28px 24px;
+  text-align: center; backdrop-filter: blur(8px);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.card:hover { border-color: var(--accent); transform: translateY(-4px); }
+.card-icon { font-size: 36px; margin-bottom: 14px; }
+.card-title {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  letter-spacing: 2px; margin-bottom: 8px; font-family: var(--font-ui);
+}
+.card-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* Stats row */
+.stats-row {
+  display: flex; gap: 40px; margin-bottom: 40px;
+}
+.stat-block { text-align: center; }
+.stat-number {
+  font-size: 48px; font-weight: 900; font-family: var(--font-ui);
+  color: var(--accent); line-height: 1;
+}
+.stat-label {
+  font-size: 11px; color: var(--muted); letter-spacing: 2px;
+  margin-top: 8px; text-transform: uppercase;
+}
+
+/* Two column */
+.two-col {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 40px; width: 100%; max-width: 900px;
+}
+.col-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px 28px;
+}
+.col-card-title {
+  font-size: 14px; color: var(--accent); letter-spacing: 3px;
+  margin-bottom: 16px; text-transform: uppercase;
+}
+.col-card ul { list-style: none; }
+.col-card li {
+  font-size: 13px; color: #90a4ae; padding: 8px 0;
+  border-bottom: 1px solid #0d213744;
+  display: flex; align-items: center; gap: 10px;
+}
+.col-card li::before { content: '▹'; color: var(--accent); }
+
+/* Pricing table */
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 20px; width: 100%; max-width: 900px;
+}
+.pricing-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 16px; padding: 32px 24px; text-align: center;
+  position: relative; overflow: hidden;
+}
+.pricing-card.featured { border-color: var(--accent); }
+.pricing-card.featured::before {
+  content: 'POPULAR'; position: absolute; top: 12px; right: -28px;
+  background: var(--accent); color: #000; font-size: 9px; font-weight: 700;
+  padding: 4px 32px; transform: rotate(45deg); letter-spacing: 2px;
+}
+.pricing-name {
+  font-size: 13px; color: var(--muted); letter-spacing: 3px;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.pricing-price {
+  font-size: 36px; font-weight: 900; font-family: var(--font-ui);
+  color: var(--text); margin-bottom: 4px;
+}
+.pricing-period { font-size: 11px; color: var(--dim); margin-bottom: 20px; }
+.pricing-features { list-style: none; text-align: left; }
+.pricing-features li {
+  font-size: 12px; color: #78909c; padding: 6px 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.pricing-features li::before { content: '✓'; color: var(--green); font-weight: bold; }
+
+/* CTA */
+.cta-btn {
+  background: linear-gradient(135deg, #0d47a1 0%, #006db3 50%, #00b0ff 100%);
+  border: none; border-radius: 12px; padding: 16px 48px;
+  color: #fff; font-size: 14px; font-family: var(--font-mono);
+  font-weight: 700; letter-spacing: 3px; cursor: pointer;
+  text-transform: uppercase; transition: all .3s;
+  box-shadow: 0 0 30px rgba(0,176,255,0.3);
+  text-decoration: none; display: inline-block;
+}
+.cta-btn:hover { box-shadow: 0 0 50px rgba(0,176,255,0.5); transform: translateY(-2px); }
+
+/* Timeline */
+.timeline {
+  display: flex; gap: 0; width: 100%; max-width: 900px; position: relative;
+}
+.timeline::before {
+  content: ''; position: absolute; top: 28px; left: 10%; right: 10%;
+  height: 2px; background: var(--border);
+}
+.timeline-item {
+  flex: 1; text-align: center; position: relative; padding-top: 50px;
+}
+.timeline-dot {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 3px solid var(--bg);
+  box-shadow: 0 0 10px var(--accent);
+}
+.timeline-date { font-size: 11px; color: var(--accent); letter-spacing: 2px; margin-bottom: 8px; }
+.timeline-text { font-size: 12px; color: #78909c; line-height: 1.5; }
+
+/* Logo */
+.logo-big {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.logo-icon-big {
+  width: 60px; height: 60px; border-radius: 14px;
+  background: linear-gradient(135deg, #0d47a1, #00b0ff);
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+  box-shadow: 0 0 30px rgba(0,176,255,0.4);
+}
+.logo-text-big {
+  font-size: 32px; font-weight: 900; letter-spacing: 5px;
+  color: var(--accent); font-family: var(--font-ui); text-transform: uppercase;
+}
+
+/* Glow accent on title slide */
+.glow-text {
+  background: linear-gradient(135deg, #00b0ff, #ce93d8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@media(max-width: 768px) {
+  .slide { padding: 40px 24px; }
+  .slide-title { font-size: 32px; }
+  .cards-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .two-col { grid-template-columns: 1fr; }
+  .stats-row { flex-wrap: wrap; gap: 24px; }
+  .timeline { flex-direction: column; gap: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="slides-wrapper">
+
+<!-- SLIDE 1: Title -->
+<div class="slide active" data-slide="0">
+  <div class="logo-big">
+    <div class="logo-icon-big">📈</div>
+    <div class="logo-text-big">InvestBuddy</div>
+  </div>
+  <div class="slide-tag">AI-Powered Stock Analysis Engine</div>
+  <div class="slide-title">Smarter Investing,<br><span class="glow-text">Powered by AI</span></div>
+  <div class="slide-subtitle">
+    InvestBuddy democratizes institutional-grade stock analysis using advanced AI.
+    Real-time insights, predictive forecasting, and actionable recommendations — all in one platform.
+  </div>
+  <a class="cta-btn" href="index.html">Launch Demo →</a>
+</div>
+
+<!-- SLIDE 2: Problem -->
+<div class="slide" data-slide="1">
+  <div class="slide-tag">The Problem</div>
+  <div class="slide-title">Retail Investors<br>Are Flying Blind</div>
+  <div class="slide-subtitle">
+    Individual investors lack access to the tools, data analysis, and real-time insights
+    that institutional players use daily. The result? Poor timing, emotional decisions, and missed opportunities.
+  </div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">📉</div>
+      <div class="card-title">Information Gap</div>
+      <div class="card-desc">Retail traders miss critical signals hidden in vast market data streams</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">😰</div>
+      <div class="card-title">Emotional Trading</div>
+      <div class="card-desc">Fear and greed drive 80% of retail investment decisions</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⏱️</div>
+      <div class="card-title">Time Constraint</div>
+      <div class="card-desc">Analysis that takes institutions hours is impossible for individuals</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: Solution -->
+<div class="slide" data-slide="2">
+  <div class="slide-tag">Our Solution</div>
+  <div class="slide-title">AI That Thinks<br>Like a <span class="glow-text">Wall Street Analyst</span></div>
+  <div class="slide-subtitle">
+    InvestBuddy combines real-time market data, technical analysis, fundamental research,
+    and predictive AI into a single, intuitive interface anyone can use.
+  </div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <div class="card-title">AI Analysis</div>
+      <div class="card-desc">Claude-powered deep analysis with technical & fundamental insights</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔮</div>
+      <div class="card-title">Price Forecasting</div>
+      <div class="card-desc">12-week predictive models with confidence intervals</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Real-Time Data</div>
+      <div class="card-desc">Live market feeds with instant stock analysis on demand</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: Features -->
+<div class="slide" data-slide="3">
+  <div class="slide-tag">Platform Features</div>
+  <div class="slide-title">Everything You Need<br>In One Dashboard</div>
+  <div class="two-col">
+    <div class="col-card">
+      <div class="col-card-title">Analysis Engine</div>
+      <ul>
+        <li>AI-powered BUY / HOLD / SELL verdicts</li>
+        <li>Confidence scoring (0-100%)</li>
+        <li>Technical & fundamental analysis</li>
+        <li>Risk level assessment</li>
+        <li>Target price & stop-loss levels</li>
+        <li>Key market insights extraction</li>
+      </ul>
+    </div>
+    <div class="col-card">
+      <div class="col-card-title">Visualization Suite</div>
+      <ul>
+        <li>Interactive 52-week price charts</li>
+        <li>12-week AI forecast projections</li>
+        <li>52-week range position indicator</li>
+        <li>Multi-timeframe target prices</li>
+        <li>Real-time price & change display</li>
+        <li>Market cap, P/E, volume stats</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Market & Traction -->
+<div class="slide" data-slide="4">
+  <div class="slide-tag">Market Opportunity</div>
+  <div class="slide-title">A Massive &<br><span class="glow-text">Growing Market</span></div>
+  <div class="stats-row">
+    <div class="stat-block">
+      <div class="stat-number">$35B</div>
+      <div class="stat-label">AI Fintech Market by 2028</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">150M+</div>
+      <div class="stat-label">Retail Investors Globally</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">42%</div>
+      <div class="stat-label">YoY Market Growth</div>
+    </div>
+  </div>
+  <div class="slide-subtitle" style="margin-bottom:0">
+    With the explosion of retail investing post-2020, and AI adoption accelerating across fintech,
+    InvestBuddy sits at the intersection of two massive trends.
+  </div>
+</div>
+
+<!-- SLIDE 6: Integrations -->
+<div class="slide" data-slide="5">
+  <div class="slide-tag">Broker Integrations</div>
+  <div class="slide-title">Works With Your<br>Favorite Platform</div>
+  <div class="slide-subtitle">
+    Seamless integration with major brokerages. Personalized recommendations based on your trading style.
+  </div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🇮🇳</div>
+      <div class="card-title">India</div>
+      <div class="card-desc">Zerodha, Groww, Upstox, Angel One</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🇺🇸</div>
+      <div class="card-title">United States</div>
+      <div class="card-desc">Robinhood, TD Ameritrade, Fidelity, E*TRADE</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌍</div>
+      <div class="card-title">Global</div>
+      <div class="card-desc">Interactive Brokers, Webull + more coming</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Trading Styles -->
+<div class="slide" data-slide="6">
+  <div class="slide-tag">Personalization</div>
+  <div class="slide-title">Tailored To Your<br><span class="glow-text">Trading Style</span></div>
+  <div class="slide-subtitle">
+    Whether you're a day trader or a long-term investor, InvestBuddy adapts its analysis and recommendations.
+  </div>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Day Trading</div>
+      <div class="card-desc">Intraday signals, quick entry/exit points, momentum indicators</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌊</div>
+      <div class="card-title">Swing Trading</div>
+      <div class="card-desc">Multi-day trends, support/resistance, optimal hold periods</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏦</div>
+      <div class="card-title">Long-Term Investing</div>
+      <div class="card-desc">Fundamental value, growth potential, dividend analysis</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Roadmap -->
+<div class="slide" data-slide="7">
+  <div class="slide-tag">Product Roadmap</div>
+  <div class="slide-title">Where We're Headed</div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Q2 2026</div>
+      <div class="timeline-text">Public launch with<br>core AI analysis</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Q3 2026</div>
+      <div class="timeline-text">Portfolio tracking<br>& alerts system</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Q4 2026</div>
+      <div class="timeline-text">Mobile app &<br>broker API integration</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Q1 2027</div>
+      <div class="timeline-text">Options analysis<br>& social features</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">Q2 2027</div>
+      <div class="timeline-text">Institutional tier<br>& API marketplace</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: Business Model -->
+<div class="slide" data-slide="8">
+  <div class="slide-tag">Business Model</div>
+  <div class="slide-title">Revenue Strategy</div>
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="pricing-name">Free Tier</div>
+      <div class="pricing-price">$0</div>
+      <div class="pricing-period">forever</div>
+      <ul class="pricing-features">
+        <li>5 analyses per day</li>
+        <li>Basic AI verdict</li>
+        <li>52-week charts</li>
+        <li>Community access</li>
+      </ul>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-name">Pro</div>
+      <div class="pricing-price">$19</div>
+      <div class="pricing-period">per month</div>
+      <ul class="pricing-features">
+        <li>Unlimited analyses</li>
+        <li>AI forecast engine</li>
+        <li>Price alerts</li>
+        <li>Portfolio tracking</li>
+        <li>Priority support</li>
+      </ul>
+    </div>
+    <div class="pricing-card">
+      <div class="pricing-name">Enterprise</div>
+      <div class="pricing-price">$99</div>
+      <div class="pricing-period">per month</div>
+      <ul class="pricing-features">
+        <li>Everything in Pro</li>
+        <li>API access</li>
+        <li>Custom models</li>
+        <li>White-label options</li>
+        <li>Dedicated support</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: The Ask -->
+<div class="slide" data-slide="9">
+  <div class="slide-tag">Investment Opportunity</div>
+  <div class="slide-title">Join Us in Building<br>The Future of <span class="glow-text">Retail Investing</span></div>
+  <div class="stats-row">
+    <div class="stat-block">
+      <div class="stat-number">$2M</div>
+      <div class="stat-label">Seed Round Target</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">18mo</div>
+      <div class="stat-label">Runway</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-number">10x</div>
+      <div class="stat-label">Projected ARR Growth</div>
+    </div>
+  </div>
+  <div class="slide-subtitle">
+    Funds will be deployed toward AI model development, broker integrations, mobile app launch, and go-to-market expansion across US and India markets.
+  </div>
+  <a class="cta-btn" href="mailto:invest@investbuddy.ai">Get In Touch →</a>
+</div>
+
+</div><!-- end slides-wrapper -->
+
+<!-- Navigation -->
+<div class="nav-bar">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <div class="nav-dots" id="nav-dots"></div>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+  <span class="slide-counter" id="slide-counter">1 / 10</span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+let currentSlide = 0;
+
+// Build dots
+const dotsContainer = document.getElementById('nav-dots');
+for (let i = 0; i < totalSlides; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+  dot.onclick = () => goToSlide(i);
+  dotsContainer.appendChild(dot);
+}
+
+function updateSlide() {
+  slides.forEach((s, i) => {
+    s.classList.remove('active', 'prev');
+    if (i === currentSlide) s.classList.add('active');
+    else if (i < currentSlide) s.classList.add('prev');
+  });
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === currentSlide);
+  });
+  document.getElementById('slide-counter').textContent = (currentSlide + 1) + ' / ' + totalSlides;
+}
+
+function nextSlide() {
+  if (currentSlide < totalSlides - 1) { currentSlide++; updateSlide(); }
+}
+function prevSlide() {
+  if (currentSlide > 0) { currentSlide--; updateSlide(); }
+}
+function goToSlide(i) {
+  currentSlide = i; updateSlide();
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+});
+
+// Touch/swipe support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 50) { diff > 0 ? nextSlide() : prevSlide(); }
+});
+</script>
+</body>
+</html>
